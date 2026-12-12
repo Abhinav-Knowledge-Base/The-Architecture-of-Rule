@@ -21,4 +21,4 @@ npm run dev
 npm run build
 ```
 
-The site is published at https://abhinav-sde.github.io/The-Architecture-of-Rule/
+The site is published at https://abhinav-knowledge-base.github.io/The-Architecture-of-Rule/

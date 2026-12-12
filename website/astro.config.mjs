@@ -2,6 +2,6 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://abhinav-sde.github.io',
+  site: 'https://abhinav-knowledge-base.github.io',
   base: '/The-Architecture-of-Rule',
 });
