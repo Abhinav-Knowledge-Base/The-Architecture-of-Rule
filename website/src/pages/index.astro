@@ -21,44 +21,73 @@ const asia = WORLD_PARTS.filter((part) => (ASIA_PARTS as readonly string[]).incl
 const pacific = WORLD_PARTS.filter((part) => (PACIFIC_PARTS as readonly string[]).includes(part.slug));
 const outside = WORLD_PARTS.filter((part) => (OUTSIDE_PARTS as readonly string[]).includes(part.slug));
 
+const count = (parts: typeof WORLD_PARTS) => parts.reduce((n, p) => n + p.countries.length, 0);
+
 const regions = [
   {
     id: 'americas',
     title: 'The Americas',
     note: 'Northern America, Central America, the Caribbean, and South America.',
     parts: americas,
+    accent: '#1e4d7b',
   },
   {
     id: 'europe',
     title: 'Europe',
-    note: 'Northern, Western, Southern, and Eastern Europe under the UN geographic scheme.',
+    note: 'Northern, Western, Southern, and Eastern Europe.',
     parts: europe,
+    accent: '#2f5d4a',
   },
   {
     id: 'africa',
     title: 'Africa',
     note: 'North, West, Central, East, and Southern Africa.',
     parts: africa,
+    accent: '#8a6a2f',
   },
   {
     id: 'asia',
     title: 'Asia',
-    note: 'West, Central, South, Southeast, and East Asia under the UN geographic scheme.',
+    note: 'West, Central, South, Southeast, and East Asia.',
     parts: asia,
+    accent: '#6b3a3a',
   },
   {
     id: 'pacific',
     title: 'The Pacific',
     note: 'Australia, New Zealand, and the Pacific island states.',
     parts: pacific,
+    accent: '#3d5a80',
   },
   {
     id: 'outside',
     title: 'Outside the member list',
-    note: 'Governments people ask about that are not among the 193 member states.',
+    note: 'Four governments people ask about that are not UN members.',
     parts: outside,
+    accent: '#5a4a6b',
   },
 ];
+
+const doorways = [
+  { label: 'United States', href: '/episodes/northern-america/united-states' },
+  { label: 'India', href: '/episodes/south-asia/india' },
+  { label: 'United Kingdom', href: '/episodes/northern-europe/united-kingdom' },
+  { label: 'France', href: '/episodes/western-europe/france' },
+  { label: 'China', href: '/episodes/east-asia/china' },
+  { label: 'Brazil', href: '/episodes/south-america/brazil' },
+  { label: 'Nigeria', href: '/episodes/west-africa/nigeria' },
+  { label: 'Japan', href: '/episodes/east-asia/japan' },
+  { label: 'Australia', href: '/episodes/the-pacific/australia' },
+  { label: 'South Africa', href: '/episodes/southern-africa/south-africa' },
+  { label: 'Taiwan', href: '/episodes/outside-the-member-list/taiwan' },
+  { label: 'Holy See', href: '/episodes/outside-the-member-list/holy-see' },
+];
+
+const seasonAccents: Record<string, string> = {
+  intro: '#1e4d7b',
+  origins: '#6b4c3b',
+  'the-forms': '#2f6b4f',
+};
 ---
 
 <Layout title="The Architecture of Rule" description="How each country is governed: the form of the state, the offices, and how those offices are filled.">
@@ -74,101 +103,145 @@ const regions = [
       />
     </div>
     <div class="hero-copy">
+      <p class="hero-badge"><span class="pulse-dot"></span> Forms first, then every country</p>
       <h1 class="hero-brand">The Architecture of Rule</h1>
-      <p class="dek">How each country is governed — the form of the state, the offices, and how those offices are filled.</p>
+      <p class="dek">
+        Most civics content jumps straight to a flag and a capital.
+        <strong>This series asks the same twelve questions of every government</strong> — after teaching the forms those answers use.
+      </p>
       <p class="actions">
         {first && <a class="button" href={withBase(`/episodes/intro/${first.slug}`)}>Start with the intro</a>}
         <a class="button quiet" href={withBase('/parts')}>Browse the world</a>
+        <a class="button quiet" href="#seasons">Opening seasons</a>
       </p>
     </div>
   </section>
 
-  <section id="path" class="section-block">
-    <h2>How to watch</h2>
-    <p class="note">Learn the vocabulary first. Then open any geographic part.</p>
-    <ol class="path-steps">
-      <li>
-        <a href={withBase('/seasons/intro')}>
-          <span>1 · Intro</span>
-          <small>What this series asks of every government</small>
-        </a>
-      </li>
-      <li>
-        <a href={withBase('/seasons/origins')}>
-          <span>2 · Origins & forms</span>
-          <small>History of the idea, then the forms in detail</small>
-        </a>
-      </li>
-      <li>
-        <a href={withBase('/parts')}>
-          <span>3 · The world</span>
-          <small>Every UN member by region, plus four outside cases</small>
-        </a>
-      </li>
-    </ol>
+  <div class="stat-ticker" aria-label="Series at a glance">
+    <div class="stat-item">
+      <div class="stat-value">{memberCount()}</div>
+      <div class="stat-label">Member states</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">{seasons.length}</div>
+      <div class="stat-label">Opening seasons</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">{WORLD_PARTS.length}</div>
+      <div class="stat-label">World parts</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value">12</div>
+      <div class="stat-label">Questions each</div>
+    </div>
+  </div>
+
+  <section class="home-section" id="doorways">
+    <div class="section-header-row">
+      <div>
+        <h2 class="section-heading">Country doorways</h2>
+        <p class="section-dek">Jump straight into a dossier people often ask for first.</p>
+      </div>
+      <a class="section-link" href={withBase('/parts')}>All parts →</a>
+    </div>
+    <div class="milestone-rail" role="list">
+      {doorways.map((d) => (
+        <a class="milestone-pill" role="listitem" href={withBase(d.href)}>{d.label}</a>
+      ))}
+    </div>
   </section>
 
-  <section id="world" class="section-block">
-    <h2>World regions</h2>
-    <p class="note">One job per region: open the parts, then the country dossiers.</p>
-    <div class="region-stack">
-      {regions.map((region, i) => {
-        const count = region.parts.reduce((n, p) => n + p.countries.length, 0);
+  <section class="home-section" id="seasons">
+    <div class="section-center">
+      <h2 class="section-heading">Before the countries</h2>
+      <p class="section-dek">
+        Watch in this order. Country dossiers assume the vocabulary of intro, origins, and forms.
+      </p>
+    </div>
+    <div class="season-grid">
+      {seasons.map((season) => (
+        <a
+          class="season-card"
+          href={withBase(`/seasons/${season.slug}`)}
+          style={`--season-accent: ${seasonAccents[season.slug] ?? '#1e4d7b'}`}
+        >
+          <div class="season-card-header">
+            <span class="season-number">Season {season.order}</span>
+            <span class="season-count">{season.episodes.length} eps</span>
+          </div>
+          <h3 class="season-card-title">{season.title}</h3>
+          <p class="season-card-dek">{season.dek}</p>
+          <span class="season-card-cta">Open season →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="home-section" id="world">
+    <div class="section-center">
+      <h2 class="section-heading">World regions</h2>
+      <p class="section-dek">One panel per region. Open the parts, then the country dossiers.</p>
+    </div>
+    <div class="season-grid">
+      {regions.map((region) => {
         const solo = region.parts.length === 1 && region.parts[0].title === region.title;
+        const href = solo
+          ? withBase(`/seasons/${region.parts[0].slug}`)
+          : withBase(`/seasons/${region.parts[0].slug}`);
         return (
-          <article class="region-block" id={region.id} style={`--i: ${i}`}>
-            <header class="region-head">
-              <h3>{region.title}</h3>
-              <p class="note">{region.note}</p>
-            </header>
-            {solo ? (
-              <a class="region-solo" href={withBase(`/seasons/${region.parts[0].slug}`)}>
-                <span>Open dossiers</span>
-                <small>{count} {count === 1 ? 'government' : 'governments'}</small>
-              </a>
-            ) : (
-              <ul class="part-grid">
-                {region.parts.map((part) => (
-                  <li>
-                    <a href={withBase(`/seasons/${part.slug}`)}>
-                      <span>{part.title}</span>
-                      <small>{part.countries.length}</small>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+          <a class="season-card" href={href} style={`--season-accent: ${region.accent}`}>
+            <div class="season-card-header">
+              <span class="season-number">{region.parts.length} {region.parts.length === 1 ? 'part' : 'parts'}</span>
+              <span class="season-count">{count(region.parts)} govs</span>
+            </div>
+            <h3 class="season-card-title">{region.title}</h3>
+            <p class="season-card-dek">{region.note}</p>
+            {!solo && (
+              <p class="region-parts">
+                {region.parts.map((p) => p.title).join(' · ')}
+              </p>
             )}
-          </article>
+            <span class="season-card-cta">{solo ? 'Open dossiers →' : 'Start this region →'}</span>
+          </a>
         );
       })}
     </div>
   </section>
 
-  <section id="seasons" class="section-block">
-    <h2>Before the countries</h2>
-    <p class="note">Watch in this order. Country dossiers assume these words.</p>
-    <ol class="catalog">
-      {seasons.map((season) => (
-        <li>
-          <a href={withBase(`/seasons/${season.slug}`)}>
-            <span>Season {season.order}: {season.title}</span>
-            <small>{season.dek} {season.episodes.length} episodes.</small>
-          </a>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <section id="glance" class="section-block glance">
-    <h2>Series at a glance</h2>
-    <dl class="facts">
-      <div><dt>Member states</dt><dd>{memberCount()}</dd></div>
-      <div><dt>Opening seasons</dt><dd>{seasons.length}</dd></div>
-      <div><dt>Americas</dt><dd>{americas.reduce((n, p) => n + p.countries.length, 0)}</dd></div>
-      <div><dt>Europe</dt><dd>{europe.reduce((n, p) => n + p.countries.length, 0)}</dd></div>
-      <div><dt>Africa</dt><dd>{africa.reduce((n, p) => n + p.countries.length, 0)}</dd></div>
-      <div><dt>Asia</dt><dd>{asia.reduce((n, p) => n + p.countries.length, 0)}</dd></div>
-      <div><dt>Pacific</dt><dd>{pacific.reduce((n, p) => n + p.countries.length, 0)}</dd></div>
-    </dl>
+  <section class="home-section" id="method">
+    <div class="method-panel">
+      <div class="section-center">
+        <span class="meta-pill">Method</span>
+        <h2 class="section-heading">How a country episode works</h2>
+        <p class="section-dek">
+          Twelve fixed questions. Cited law where it exists. Missing said aloud when the record is thin.
+        </p>
+      </div>
+      <div class="ladder-grid">
+        <article class="ladder-card ladder-1">
+          <p class="ladder-level">Ask</p>
+          <h3>Same twelve questions</h3>
+          <p>Form of state, offices, how they are filled, parties, elections, and the rest — every time.</p>
+        </article>
+        <article class="ladder-card ladder-2">
+          <p class="ladder-level">Cite</p>
+          <h3>Law before rumour</h3>
+          <p>Constitutions, statutes, and official practice beat handbook gossip.</p>
+        </article>
+        <article class="ladder-card ladder-3">
+          <p class="ladder-level">Name</p>
+          <h3>Missing is allowed</h3>
+          <p>If a fact is not in the cited record, the episode says it is missing.</p>
+        </article>
+        <article class="ladder-card ladder-4">
+          <p class="ladder-level">Separate</p>
+          <h3>Form is not virtue</h3>
+          <p>Describing how offices work is not a score for how well a country is run.</p>
+        </article>
+      </div>
+      <p class="method-foot">
+        <a href={withBase('/guide')}>How to read →</a>
+      </p>
+    </div>
   </section>
 </Layout>
