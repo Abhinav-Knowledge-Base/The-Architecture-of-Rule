@@ -34,46 +34,107 @@ function partKicker(partSlug: string): string {
   if (isOutsidePart(partSlug)) return 'Outside the member list';
   return `Part ${getPart(partSlug)?.number ?? ''}`;
 }
+
+function minutes(body: string): number {
+  const words = body.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(3, Math.round(words / 200));
+}
 ---
 
 <Layout
   title={`${series?.title ?? part!.title} — The Architecture of Rule`}
   description={series?.dek ?? part!.scope}
 >
+  <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+    <a href={withBase('/')}>Home</a>
+    <span>/</span>
+    {series ? (
+      <>
+        <span>Seasons</span>
+        <span>/</span>
+        <span class="current">{series.title}</span>
+      </>
+    ) : (
+      <>
+        <a href={withBase('/parts')}>World</a>
+        <span>/</span>
+        <span class="current">{part!.title}</span>
+      </>
+    )}
+  </nav>
+
   {series ? (
     <>
-      <p class="kicker">Season {series.order}</p>
-      <h1>{series.title}</h1>
-      <p class="dek">{series.dek}</p>
-      <ol class="catalog">
-        {series.episodes.map((episode) => (
-          <li>
-            <a href={withBase(`/episodes/${series.slug}/${episode.slug}`)}>
-              <span>{episode.title}</span>
-              <small>{episode.logline}</small>
+      <section class="page-banner season-hero-banner">
+        <div class="season-hero-top">
+          <span class="meta-pill accent">Season {series.order}</span>
+          <span class="muted-count">{series.episodes.length} episodes</span>
+        </div>
+        <h1 class="page-title">{series.title}</h1>
+        <p class="page-tagline">{series.dek}</p>
+      </section>
+
+      <section class="page-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">All episodes in Season {series.order}</h2>
+          <span class="muted-count">Opening vocabulary</span>
+        </div>
+        <div class="episode-grid">
+          {series.episodes.map((episode) => (
+            <a class="episode-card" href={withBase(`/episodes/${series.slug}/${episode.slug}`)}>
+              <div class="episode-card-top">
+                <span class="meta-pill">Episode {episode.number}</span>
+                <span class="read-time">{minutes(episode.body)} min read</span>
+              </div>
+              <h3 class="episode-card-title">{episode.title}</h3>
+              <p class="episode-card-logline">{episode.logline}</p>
+                <div class="episode-card-foot">
+                  <span class="episode-card-meta">✦ {episode.date !== '—' ? episode.date : 'Season episode'}</span>
+                  <span class="episode-card-cta">Read Chapter →</span>
+                </div>
             </a>
-          </li>
-        ))}
-      </ol>
+          ))}
+        </div>
+      </section>
     </>
   ) : (
     <>
-      <p class="kicker">{partKicker(part!.slug)}</p>
-      <h1>{part!.title}</h1>
-      <p class="dek">{part!.scope}</p>
-      <ul class="catalog">
-        {part!.countries.map((country) => {
-          const dossier = getCountryEpisode(part!.slug, country.slug);
-          return (
-            <li>
-              <a href={withBase(`/episodes/${part!.slug}/${country.slug}`)}>
-                <span>{country.name}</span>
-                <small>{dossier?.written ? dossier.logline : country.standing ?? 'Country dossier not written yet'}</small>
+      <section class="page-banner season-hero-banner">
+        <div class="season-hero-top">
+          <span class="meta-pill accent">{partKicker(part!.slug)}</span>
+          <span class="muted-count">{part!.countries.length} governments</span>
+        </div>
+        <h1 class="page-title">{part!.title}</h1>
+        <p class="page-tagline">{part!.scope}</p>
+      </section>
+
+      <section class="page-section">
+        <div class="section-header-row">
+          <h2 class="section-heading">Country dossiers</h2>
+          <span class="muted-count">Same twelve questions</span>
+        </div>
+        <div class="episode-grid">
+          {part!.countries.map((country) => {
+            const dossier = getCountryEpisode(part!.slug, country.slug);
+            return (
+              <a class="episode-card" href={withBase(`/episodes/${part!.slug}/${country.slug}`)}>
+                <div class="episode-card-top">
+                  <span class="meta-pill">{dossier?.written ? 'Written' : 'Stub'}</span>
+                  <span class="read-time">{dossier?.written ? `${minutes(dossier.body)} min` : 'Soon'}</span>
+                </div>
+                <h3 class="episode-card-title">{country.name}</h3>
+                <p class="episode-card-logline">
+                  {dossier?.written ? dossier.logline : country.standing ?? 'Country dossier not written yet'}
+                </p>
+                <div class="episode-card-foot">
+                  <span class="episode-card-meta">✦ {dossier?.written ? 'Written' : 'Prompt Ready'}</span>
+                  <span class="episode-card-cta">{dossier?.written ? 'Read Chapter →' : 'Open stub →'}</span>
+                </div>
               </a>
-            </li>
-          );
-        })}
-      </ul>
+            );
+          })}
+        </div>
+      </section>
     </>
   )}
 </Layout>

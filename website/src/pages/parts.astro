@@ -4,18 +4,47 @@ import { WORLD_PARTS, memberCount } from '../lib/parts';
 import { withBase } from '../lib/base';
 ---
 
-<Layout title="Parts of the world — The Architecture of Rule" description="The series divides the world into geographic parts, then gives each country its own episode.">
-  <p class="kicker">The parts</p>
-  <h1>Where each country sits</h1>
-  <p class="dek">{memberCount()} UN member states, grouped by the UN geographic scheme, plus a last part for governments outside that list.</p>
-  <ul class="catalog">
-    {WORLD_PARTS.map((part) => (
-      <li>
-        <a href={withBase(`/seasons/${part.slug}`)}>
-          <span>{part.title}</span>
-          <small>{part.scope} {part.countries.length} episodes.</small>
+<Layout
+  title="Parts of the world — The Architecture of Rule"
+  description="The series divides the world into geographic parts, then gives each country its own episode."
+>
+  <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+    <a href={withBase('/')}>Home</a>
+    <span>/</span>
+    <span class="current">World</span>
+  </nav>
+
+  <section class="page-banner season-hero-banner">
+    <div class="season-hero-top">
+      <span class="meta-pill accent">World map</span>
+      <span class="muted-count">{memberCount()} member states</span>
+    </div>
+    <h1 class="page-title">Where each country sits</h1>
+    <p class="page-tagline">
+      Grouped by the UN geographic scheme, plus a last part for governments outside that list.
+    </p>
+  </section>
+
+  <section class="page-section">
+    <div class="section-header-row">
+      <h2 class="section-heading">All parts</h2>
+      <span class="muted-count">{WORLD_PARTS.length} regions</span>
+    </div>
+    <div class="episode-grid">
+      {WORLD_PARTS.map((part) => (
+        <a class="episode-card" href={withBase(`/seasons/${part.slug}`)}>
+          <div class="episode-card-top">
+            <span class="meta-pill">Part {part.number}</span>
+            <span class="read-time">{part.countries.length} govs</span>
+          </div>
+          <h3 class="episode-card-title">{part.title}</h3>
+          <p class="episode-card-logline">{part.scope}</p>
+          <div class="episode-card-foot">
+            <span class="episode-card-meta">✦ Country dossiers</span>
+            <span class="episode-card-cta">Open part →</span>
+          </div>
         </a>
-      </li>
-    ))}
-  </ul>
+      ))}
+    </div>
+  </section>
 </Layout>
