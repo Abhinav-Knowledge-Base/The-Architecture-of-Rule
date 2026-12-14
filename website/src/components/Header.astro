@@ -1,5 +1,7 @@
 ---
 import { withBase } from '../lib/base';
+import { getSeriesSeasons } from '../lib/seasons';
+import { WORLD_PARTS } from '../lib/parts';
 
 interface Props {
   activeNav?: string;
@@ -7,12 +9,23 @@ interface Props {
 
 const { activeNav = '' } = Astro.props;
 
-const navItems = [
-  { href: '/seasons/intro', label: 'Intro', key: 'intro' },
-  { href: '/seasons/origins', label: 'Origins', key: 'origins' },
-  { href: '/seasons/the-forms', label: 'Forms', key: 'the-forms' },
-  { href: '/parts', label: 'World', key: 'world' },
-  { href: '/guide', label: 'Guide', key: 'guide' },
+const seriesItems = getSeriesSeasons().map((season) => ({
+  href: `/seasons/${season.slug}`,
+  label: `S${season.order}`,
+  fullLabel: `Season ${season.order}: ${season.title}`,
+  key: season.slug,
+}));
+
+const partItems = WORLD_PARTS.map((part) => ({
+  href: `/seasons/${part.slug}`,
+  label: `P${part.number}`,
+  fullLabel: `Part ${part.number}: ${part.title}`,
+  key: part.slug,
+}));
+
+const utilityItems = [
+  { href: '/parts', label: 'World', key: 'world', fullLabel: 'All world parts' },
+  { href: '/guide', label: 'Guide', key: 'guide', fullLabel: 'Guide' },
 ];
 ---
 
@@ -28,11 +41,34 @@ const navItems = [
 
     <nav class="desktop-nav" aria-label="Main Navigation">
       <ul class="nav-links">
-        {navItems.map((item) => (
+        {seriesItems.map((item) => (
+          <li>
+            <a
+              href={withBase(item.href)}
+              class:list={['nav-link', 'nav-link-season', { active: activeNav === item.key }]}
+              title={item.fullLabel}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+        {partItems.map((item) => (
+          <li>
+            <a
+              href={withBase(item.href)}
+              class:list={['nav-link', 'nav-link-season', { active: activeNav === item.key }]}
+              title={item.fullLabel}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+        {utilityItems.map((item) => (
           <li>
             <a
               href={withBase(item.href)}
               class:list={['nav-link', { active: activeNav === item.key }]}
+              title={item.fullLabel}
             >
               {item.label}
             </a>
@@ -89,13 +125,33 @@ const navItems = [
         Home
       </a>
     </li>
-    {navItems.map((item) => (
+    {seriesItems.map((item) => (
       <li>
         <a
           href={withBase(item.href)}
           class:list={['mobile-nav-link', { active: activeNav === item.key }]}
         >
-          {item.label}
+          {item.fullLabel}
+        </a>
+      </li>
+    ))}
+    {partItems.map((item) => (
+      <li>
+        <a
+          href={withBase(item.href)}
+          class:list={['mobile-nav-link', { active: activeNav === item.key }]}
+        >
+          {item.fullLabel}
+        </a>
+      </li>
+    ))}
+    {utilityItems.map((item) => (
+      <li>
+        <a
+          href={withBase(item.href)}
+          class:list={['mobile-nav-link', { active: activeNav === item.key }]}
+        >
+          {item.fullLabel}
         </a>
       </li>
     ))}

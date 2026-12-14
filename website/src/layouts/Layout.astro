@@ -15,33 +15,35 @@ const path = Astro.url.pathname;
 
 function detectNav(pathname: string): string {
   if (pathname.includes('/guide')) return 'guide';
-  if (pathname.includes('/parts')) return 'world';
+  if (pathname.endsWith('/parts') || pathname.includes('/parts/')) return 'world';
   if (pathname.includes('/intro')) return 'intro';
   if (pathname.includes('/origins')) return 'origins';
   if (pathname.includes('/the-forms')) return 'the-forms';
-  if (
-    pathname.includes('/northern-america') ||
-    pathname.includes('/central-america') ||
-    pathname.includes('/the-caribbean') ||
-    pathname.includes('/south-america') ||
-    pathname.includes('/northern-europe') ||
-    pathname.includes('/western-europe') ||
-    pathname.includes('/southern-europe') ||
-    pathname.includes('/eastern-europe') ||
-    pathname.includes('/north-africa') ||
-    pathname.includes('/west-africa') ||
-    pathname.includes('/central-africa') ||
-    pathname.includes('/east-africa') ||
-    pathname.includes('/southern-africa') ||
-    pathname.includes('/west-asia') ||
-    pathname.includes('/central-asia') ||
-    pathname.includes('/south-asia') ||
-    pathname.includes('/southeast-asia') ||
-    pathname.includes('/east-asia') ||
-    pathname.includes('/the-pacific') ||
-    pathname.includes('/outside-the-member-list')
-  ) {
-    return 'world';
+
+  const partSlugs = [
+    'northern-america',
+    'central-america',
+    'the-caribbean',
+    'south-america',
+    'northern-europe',
+    'western-europe',
+    'southern-europe',
+    'eastern-europe',
+    'north-africa',
+    'west-africa',
+    'central-africa',
+    'east-africa',
+    'southern-africa',
+    'west-asia',
+    'central-asia',
+    'south-asia',
+    'southeast-asia',
+    'east-asia',
+    'the-pacific',
+    'outside-the-member-list',
+  ];
+  for (const slug of partSlugs) {
+    if (pathname.includes(`/${slug}`)) return slug;
   }
   return '';
 }
